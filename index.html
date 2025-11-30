@@ -277,6 +277,11 @@
           </tr>
         </tfoot>
       </table>
+      <h3 style="margin-top: 30px; color: #ff9800">Overall Item Count</h3>
+      <div
+        id="overallCount"
+        style="background: #fff3e0; padding: 15px; border-radius: 10px"
+      ></div>
     </div>
 
     <!-- Bootstrap 5 JS (Popper included) -->
@@ -284,15 +289,23 @@
 
     <script>
       // STATIC DATA
-      const people = ["Arul", "Tharun", "Harish", "karupu", "Bala","Karthi", "Suman"];
+      const people = [
+        "Arul",
+        "Tharun",
+        "Harish",
+        "karupu",
+        "Bala",
+        "Karthi",
+        "Suman",
+      ];
       const foods = [
-        { id: 1, name: "Anna Sambar(H)", price: 25  },
+        { id: 1, name: "Anna Sambar(H)", price: 25 },
         { id: 2, name: "Lemon Rice(H)", price: 25 },
         { id: 3, name: "Pulav(H)", price: 25 },
         { id: 4, name: "Curd Rice(H)", price: 25 },
         { id: 5, name: "Chappathi(S)", price: 20 },
         { id: 6, name: "Dosa(S)", price: 30 },
-        { id: 7, name: "Masal Vada(S)", price: 5  },
+        { id: 7, name: "Masal Vada(S)", price: 5 },
         { id: 8, name: "Methu Vada(S)", price: 10 },
         { id: 9, name: "Anna Sambar(F)", price: 40 },
         { id: 10, name: "Lemon Rice(F)", price: 40 },
@@ -503,6 +516,30 @@
         document.getElementById("overallTotal").textContent = `₹${sum
           .toFixed(2)
           .replace(/\\.00$/, "")}`;
+
+        calculateOverallItems();
+      }
+
+      function calculateOverallItems() {
+        const countMap = {}; // { fid: totalQty }
+
+        // sum all items
+        for (const pid in qtyMap) {
+          for (const fid in qtyMap[pid]) {
+            const qty = qtyMap[pid][fid];
+            countMap[fid] = (countMap[fid] || 0) + qty;
+          }
+        }
+
+        // build HTML output
+        let html = "";
+        Object.keys(countMap).forEach((fid) => {
+          const food = foods.find((f) => f.id == fid);
+          html += `<div><strong>${food.name}</strong>: ${countMap[fid]}</div>`;
+        });
+
+        document.getElementById("overallCount").innerHTML =
+          html || "No items selected.";
       }
 
       // Initialize (ensures dropdowns and UI are in sync)
